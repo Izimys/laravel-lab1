@@ -4,6 +4,12 @@
     <div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
         <h2 style="margin-bottom: 20px;">Адміністрування номерів</h2>
 
+        @can('create', \App\Models\Room::class)
+            <p style="margin-bottom: 16px;">
+                <a href="{{ route('rooms.create') }}" style="background: #2c3e50; color: #fff; padding: 9px 16px; border-radius: 4px; text-decoration: none;">Додати номер</a>
+            </p>
+        @endcan
+
         <form method="GET" action="{{ route('rooms.admin') }}" style="display: flex; gap: 20px; margin-bottom: 30px; align-items: flex-end; background: #f8f9fa; padding: 15px; border-radius: 8px;">
             <div>
                 <label for="room_number" style="display: block; margin-bottom: 5px; font-weight: bold;">Номер кімнати</label>
@@ -93,7 +99,19 @@
                     </td>
                     <td style="padding: 12px; border: 1px solid #ddd;">{{ $room->price }} грн</td>
                     <td style="padding: 12px; border: 1px solid #ddd; text-align: center;">
-                        <a href="{{ route('rooms.edit', $room) }}" style="color: #2980b9; text-decoration: none; font-weight: bold;">Редагувати</a>
+                        <div style="display: flex; gap: 10px; justify-content: center;">
+                            @can('update', $room)
+                                <a href="{{ route('rooms.edit', $room) }}" style="color: #2980b9; text-decoration: none; font-weight: bold;">Редагувати</a>
+                            @endcan
+
+                            @can('delete', $room)
+                                <form method="POST" action="{{ route('rooms.destroy', $room) }}" style="margin: 0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" style="background: none; border: none; color: #b91c1c; cursor: pointer; font-weight: bold; padding: 0;">Видалити</button>
+                                </form>
+                            @endcan
+                        </div>
                     </td>
                 </tr>
             @endforeach

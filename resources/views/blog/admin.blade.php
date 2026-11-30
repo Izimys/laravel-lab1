@@ -15,11 +15,14 @@
     </style>
 
     <h1>Адміністрування блогу</h1>
-    <p style="margin-bottom: 20px;">
-        <a href="{{ route('blog.create') }}" class="btn-primary">
-            Додати запис
-        </a>
-    </p>
+
+    @can('create', \App\Models\Blog::class)
+        <p style="margin-bottom: 20px;">
+            <a href="{{ route('blog.create') }}" class="btn-primary">
+                Додати запис
+            </a>
+        </p>
+    @endcan
 
     <form method="GET" action="{{ route('blog.admin') }}" class="filter-form">
         <div>
@@ -122,14 +125,23 @@
                 </td>
                 <td>
                     <div class="actions-group">
-                        <a href="{{ route('blog.edit', $blog) }}" style="text-decoration: none; color: #0369a1;">
-                            Редагувати
-                        </a>
-                        <form method="POST" action="{{ route('blog.destroy', $blog) }}" style="margin: 0;">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" style="background: none; border: none; color: #b91c1c; cursor: pointer; padding: 0;">Видалити</button>
-                        </form>
+                        @can('update', $blog)
+                            <a href="{{ route('blog.edit', $blog) }}" style="text-decoration: none; color: #0369a1;">
+                                Редагувати
+                            </a>
+                        @endcan
+
+                        @can('delete', $blog)
+                            <form method="POST" action="{{ route('blog.destroy', $blog) }}" style="margin: 0;">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="background: none; border: none; color: #b91c1c; cursor: pointer; padding: 0;">Видалити</button>
+                            </form>
+                        @endcan
+
+                        @if (auth()->user()->cannot('update', $blog) && auth()->user()->cannot('delete', $blog))
+                            <span style="color: #94a3b8;">—</span>
+                        @endif
                     </div>
                 </td>
             </tr>
