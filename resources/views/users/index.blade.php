@@ -37,6 +37,16 @@
             border-radius: 999px;
         }
 
+        .status-alert {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
         .users-table-wrap {
             overflow-x: auto;
         }
@@ -87,15 +97,47 @@
             color: #0f172a;
         }
 
+        .user-role {
+            color: #334155;
+        }
+
         .user-date {
             color: #475569;
         }
+
+        .user-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-edit {
+            color: #0369a1;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .action-delete {
+            background: none;
+            border: none;
+            color: #b91c1c;
+            cursor: pointer;
+            padding: 0;
+            font-size: 15px;
+            font-weight: 500;
+        }
     </style>
+
+    @if (session('status'))
+        <div class="status-alert">
+            {{ session('status') }}
+        </div>
+    @endif
 
     <div class="users-card">
         <div class="users-header">
             <h1 class="users-title">Користувачі системи</h1>
-            <span class="users-badge">Всього: {{ $users->count() }}</span>
+            <span class="users-badge">Всього: {{ $users->total() }}</span>
         </div>
 
         <div class="users-table-wrap">
@@ -104,19 +146,41 @@
                 <tr>
                     <th class="user-num">№</th>
                     <th>Ім'я</th>
+                    <th>Ролі</th>
                     <th>Зареєстровано</th>
+                    <th>Дії</th>
                 </tr>
                 </thead>
                 <tbody>
                 @forelse ($users as $index => $user)
                     <tr>
-                        <td class="user-num">{{ $index + 1 }}</td>
+                        <td class="user-num">{{ $users->firstItem() + $index }}</td>
                         <td class="user-name">{{ $user->name }}</td>
+                        <td class="user-role">{{ $user->getRoleNames()->implode(', ') ?: '—' }}</td>
                         <td class="user-date">{{ optional($user->created_at)->format('d.m.Y') }}</td>
+                        <td>
+                            <div class="user-actions">
+                                @can('update', $user)
+                                    <a href="{{ route('users.edit', $user) }}" class="action-edit">
+                                        Редагувати
+                                    </a>
+                                @endcan
+
+                                @can('delete', $user)
+                                    <form method="POST" action="{{ route('users.destroy', $user) }}" style="margin: 0;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="action-delete">
+                                            Видалити
+                                        </button>
+                                    </form>
+                                @endcan
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" style="text-align: center; color: #64748b; padding: 24px;">
+                        <td colspan="5" style="text-align: center; color: #64748b; padding: 24px;">
                             Користувачів ще немає.
                         </td>
                     </tr>

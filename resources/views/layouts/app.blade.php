@@ -99,7 +99,7 @@
             border: 1px solid #ddd;
             border-radius: 10px;
             overflow: hidden;
-            background-color: #fff; /* Білий фон картки для контрасту */
+            background-color: #fff;
             transition: transform 0.2s, box-shadow 0.2s;
         }
         .blog-card:hover {
@@ -143,10 +143,23 @@
             <a href="{{ url('/blog') }}">Блог</a>
 
             @auth
-                <a href="{{ route('stats.pages') }}">Статистика</a>
-                <a href="{{ route('rooms.admin') }}">Адміністрування номерів</a>
+                @can('viewStats')
+                    <a href="{{ route('stats.pages') }}">Статистика</a>
+                @endcan
+
+                @can('viewAny', \App\Models\Room::class)
+                    <a href="{{ route('rooms.admin') }}">Адміністрування номерів</a>
+                @endcan
+
+                @hasanyrole('author|admin')
                 <a href="{{ route('blog.admin') }}">Керування блогом</a>
+                @endhasanyrole
+
+                @role('admin')
                 <a href="{{ route('users.index') }}">Користувачі</a>
+                @endrole
+
+                <a href="{{ route('cabinet') }}">Кабінет</a>
             @endauth
         </div>
 

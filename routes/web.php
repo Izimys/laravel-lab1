@@ -11,6 +11,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CabinetController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -33,11 +34,14 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/cabinet', [CabinetController::class, 'index'])->name('cabinet');
+
+    Route::patch('/booking/{booking}/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+    Route::patch('/booking/{booking}/cancel', [BookingController::class, 'cancel'])->name('booking.cancel');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
 
     Route::get('/blog/admin', [BlogController::class, 'admin'])->name('blog.admin');
     Route::get('/blog/{blog}/tags', [BlogController::class, 'tags'])->name('blog.tags');
@@ -50,8 +54,17 @@ Route::middleware('auth')->group(function () {
     Route::resource('country', CountryController::class)->except(['index', 'show']);
     Route::resource('filters', FilterController::class)->except(['show']);
 
-    Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
-    Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+    Route::middleware('can:viewStats')->group(function () {
+        Route::get('/stats', [StatsController::class, 'pages'])->name('stats.pages');
+        Route::get('/stats/detail', [StatsController::class, 'detail'])->name('stats.detail');
+    });
+});
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 });
 
 Route::resource('blog', BlogController::class)->only(['index', 'show']);
